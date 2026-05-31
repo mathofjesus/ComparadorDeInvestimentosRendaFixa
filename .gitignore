@@ -1,0 +1,35 @@
+# Environment variables (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Keys and secrets
+*.key
+*.pem
+secrets/
+.ssh/
+
+# Dependencies
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Compiled files
+*.class
+
+# Package files
+*.jar
+*.war
+*.nar
+*.ear
+
+# Logs
+*.log
+
+# JVM crash logs
+hs_err_pid*
+
+# Build output
+/out/
