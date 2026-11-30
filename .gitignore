@@ -33,3 +33,7 @@ hs_err_pid*
 
 # Build output
 /out/
+
+# TypeScript build and cache
+dist/
+.cache/

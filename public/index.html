@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comparador de renda fixa · CDB, LCI/LCA e Tesouro Direto</title>
+    <meta
+      name="description"
+      content="Compare CDB, LCI/LCA e títulos do Tesouro Direto usando as taxas oficiais publicadas pelo Tesouro Nacional."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">Renda Fixa</span>
+        <span class="brand__descriptor">comparador</span>
+      </div>
+      <p class="masthead__note">Dados abertos do Tesouro Nacional</p>
+    </header>
+
+    <section class="market-band" aria-labelledby="market-title">
+      <div class="market-band__inner">
+        <div>
+          <p class="market-band__label" id="market-title">Última cotação publicada</p>
+          <p class="market-band__date" id="data-base">Carregando…</p>
+        </div>
+        <div class="market-band__quote">
+          <p class="market-band__label">Tesouro Selic em destaque</p>
+          <p class="market-band__rate" id="selic-quote">—</p>
+          <p class="market-band__source" id="market-status">
+            Buscando o arquivo diário de preços e taxas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <main id="conteudo">
+      <section class="intro">
+        <h1>O mesmo dinheiro,<br />caminhos diferentes.</h1>
+        <p class="intro__lede">
+          Informe quanto pretende investir e por quanto tempo. O comparador projeta o valor
+          líquido em CDB, LCI/LCA e nos títulos do Tesouro Direto cotados na data-base acima.
+        </p>
+      </section>
+
+      <div class="workspace">
+        <form class="form" id="form" novalidate>
+          <div class="form__head">
+            <h2>Sua aplicação</h2>
+            <p>Valores em reais, prazo em dias corridos.</p>
+          </div>
+
+          <div class="field">
+            <label for="amount">Valor investido</label>
+            <div class="input">
+              <span class="input__prefix">R$</span>
+              <input
+                id="amount"
+                name="amount"
+                type="number"
+                min="0.01"
+                step="100"
+                value="10000"
+                inputmode="decimal"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="days">Prazo</label>
+            <div class="input">
+              <input
+                id="days"
+                name="days"
+                type="number"
+                min="1"
+                max="36500"
+                step="1"
+                value="365"
+                inputmode="numeric"
+                required
+              />
+              <span class="input__suffix">dias</span>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Taxas ofertadas</legend>
+            <div class="field">
+              <label for="cdb">CDB</label>
+              <div class="input">
+                <input
+                  id="cdb"
+                  name="cdb"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  step="0.1"
+                  value="110"
+                  inputmode="decimal"
+                  required
+                />
+                <span class="input__suffix">% do CDI</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lci">LCI/LCA</label>
+              <div class="input">
+                <input
+                  id="lci"
+                  name="lci"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  step="0.1"
+                  value="95"
+                  inputmode="decimal"
+                  required
+                />
+                <span class="input__suffix">% do CDI</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <details class="assumptions">
+            <summary>Premissas de mercado</summary>
+            <p>
+              O arquivo do Tesouro traz apenas as taxas dos títulos públicos. CDI, Selic e IPCA
+              são premissas informadas por você e ficam fixas durante a projeção.
+            </p>
+            <div class="assumptions__grid">
+              <div class="field">
+                <label for="cdi">CDI</label>
+                <div class="input">
+                  <input id="cdi" name="cdi" type="number" step="0.01" value="14.9" inputmode="decimal" required />
+                  <span class="input__suffix">% a.a.</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="selic">Selic</label>
+                <div class="input">
+                  <input id="selic" name="selic" type="number" step="0.01" value="15" inputmode="decimal" required />
+                  <span class="input__suffix">% a.a.</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ipca">IPCA</label>
+                <div class="input">
+                  <input id="ipca" name="ipca" type="number" step="0.01" value="4.5" inputmode="decimal" required />
+                  <span class="input__suffix">% a.a.</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <button class="submit" type="submit" id="submit">Comparar aplicação</button>
+          <p class="form__note" role="status" id="form-status"></p>
+        </form>
+
+        <section class="results" aria-labelledby="results-title">
+          <div class="results__head">
+            <h2 id="results-title">Resultado</h2>
+            <p id="results-summary">Preencha os dados e compare.</p>
+          </div>
+
+          <p class="results__empty" id="results-empty">
+            A projeção considera IR regressivo e IOF para resgates em menos de 30 dias. LCI/LCA
+            são isentas de IR.
+          </p>
+
+          <ol class="ranking" id="ranking" aria-live="polite"></ol>
+
+          <p class="results__caveat" id="results-caveat" hidden></p>
+
+          <details class="quotes" id="quotes-panel" hidden>
+            <summary>Títulos do Tesouro na data-base</summary>
+            <div class="quotes__table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Título</th>
+                    <th scope="col">Vencimento</th>
+                    <th scope="col" class="num">Taxa de venda</th>
+                    <th scope="col" class="num">PU base</th>
+                  </tr>
+                </thead>
+                <tbody id="quotes-body"></tbody>
+              </table>
+            </div>
+            <p class="quotes__note" id="quotes-note"></p>
+          </details>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Projeção estimada, não é recomendação de investimento. Rentabilidade passada não garante
+        rentabilidade futura.
+      </p>
+      <p>Fonte: Taxas dos Títulos Ofertados pelo Tesouro Direto · Licença ODbL.</p>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
