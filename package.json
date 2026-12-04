@@ -6,6 +6,7 @@
   "description": "Comparador de CDB, LCI/LCA e títulos do Tesouro Direto",
   "scripts": {
     "build": "tsc",
+    "build:cf": "npm run build && node scripts/prepare-assets.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "npm run build && node --watch dist/server.js",
     "start": "node dist/server.js",
@@ -13,6 +14,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
   }
 }

@@ -3,8 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { compareInvestments, type ComparisonInput, type MarketAssumptions } from "./lib/calc.js";
+import { compareInvestments } from "./lib/calc.js";
 import { loadTreasurySnapshot } from "./lib/treasury.js";
+import { InputValidationError, parseComparisonInput } from "./lib/validation.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? "0.0.0.0";
@@ -42,7 +43,7 @@ const server = createServer(async (request, response) => {
     }
     await serveStatic(url.pathname, response);
   } catch (error) {
-    if (error instanceof HttpError) {
+    if (error instanceof HttpError || error instanceof InputValidationError) {
       sendJson(response, error.status, { error: error.message });
       return;
     }
@@ -85,47 +86,6 @@ async function handleCompare(request: IncomingMessage, response: ServerResponse)
     stale: snapshot.stale,
     comparison,
   });
-}
-
-function parseComparisonInput(value: unknown): Omit<ComparisonInput, "treasury"> {
-  if (typeof value !== "object" || value === null) {
-    throw new HttpError(400, "Corpo da requisição inválido");
-  }
-  const body = value as Record<string, unknown>;
-  const assumptions = body.assumptions as Partial<MarketAssumptions> | undefined;
-  if (typeof assumptions !== "object" || assumptions === null) {
-    throw new HttpError(400, "Informe as premissas de CDI, Selic e IPCA");
-  }
-
-  return {
-    amount: numberField(body.amount, "valor investido", 0.01, 1_000_000_000),
-    days: Math.round(numberField(body.days, "prazo em dias", 1, 36_500)),
-    cdbPercentOfCdi: percentField(body.cdbPercentOfCdi, "percentual do CDI do CDB"),
-    lciPercentOfCdi: percentField(body.lciPercentOfCdi, "percentual do CDI da LCI/LCA"),
-    assumptions: {
-      cdi: rateField(assumptions.cdi, "CDI"),
-      selic: rateField(assumptions.selic, "Selic"),
-      ipca: rateField(assumptions.ipca, "IPCA"),
-    },
-  };
-}
-
-function numberField(value: unknown, name: string, min: number, max: number): number {
-  const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
-    throw new HttpError(400, `Valor inválido para ${name}`);
-  }
-  return parsed;
-}
-
-function percentField(value: unknown, name: string): number {
-  const parsed = numberField(value, name, 0, 1000);
-  return parsed / 100;
-}
-
-function rateField(value: unknown, name: string): number {
-  const parsed = numberField(value, name, -99, 1000);
-  return parsed / 100;
 }
 
 async function readJsonBody(request: IncomingMessage): Promise<unknown> {

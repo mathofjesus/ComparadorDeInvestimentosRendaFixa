@@ -37,3 +37,4 @@ hs_err_pid*
 # TypeScript build and cache
 dist/
 .cache/
+.wrangler/
